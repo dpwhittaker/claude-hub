@@ -20,6 +20,11 @@ KillMode=process
 Restart=always
 RestartSec=2
 Environment=NODE_ENV=production
+# The secrets store's master key (SECRETS.md): decrypted by systemd from
+# /etc/credstore.encrypted/hub-secrets-key into $CREDENTIALS_DIRECTORY.
+# Install it with services/install-secrets-key.sh. Without one the unit still
+# starts and the hub keeps its key in a file beside the store.
+ImportCredential=hub-secrets-key
 
 [Install]
 WantedBy=multi-user.target

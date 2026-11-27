@@ -35,6 +35,7 @@ const { bootstrapOnboard, listOrphanFolderNames } = require('./lib/onboard');
 const termRelayLib = require('./lib/term-relay');
 const scaffoldInstall = require('./lib/scaffold-install');
 const { makeV2Router } = require('./lib/v2-routes');
+const { makeSecretsRouter } = require('./lib/secrets-routes');
 const g2sessions = require('./lib/g2sessions');
 const { findSentinels } = require('./lib/sentinels');
 const { systemdEscapePath } = require('./lib/systemd-escape');
@@ -1179,6 +1180,9 @@ const v2Router = makeV2Router({
   readProjectRoutes, readProjectProxyPrefix, terms: g2sessions, claudeBin: CLAUDE_BIN,
 });
 
+// Secrets (V104, V105): sealed in HUB_STATE_DIR, served raw at /secret/<key>.
+const secretsRouter = makeSecretsRouter({ hubDir: HUB_STATE_DIR, sendJson });
+
 const server = http.createServer(async (req, res) => {
   let url = req.url || '/';
   const q = url.indexOf('?');
@@ -1193,6 +1197,7 @@ const server = http.createServer(async (req, res) => {
     res.end();
     return;
   }
+  if (await secretsRouter.handle(req, res, urlPath, new URLSearchParams(query.slice(1)))) return;
   if (url.startsWith('/v2/') || url.startsWith('/api/v2/')) {
     try {
       if (await v2Router.handle(req, res, url)) return;

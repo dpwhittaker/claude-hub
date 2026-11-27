@@ -67,6 +67,7 @@ https://<box>.<tailnet>.ts.net/  →  tailscale serve :443  →  127.0.0.1:8002 
   /<proj>/*          a project's dev server, if its .project-meta.json has proxyTarget
   /api/projects POST new repo (template / clone / onboard)  server.js
   /api/term-*        the glasses relay                       lib/term-relay.js
+  /secret/<key>      a stored secret, raw (GET/POST/DELETE)  lib/secrets-routes.js
   glasses/           the G2 client, an Omni app root         glasses/claude-hub/index.js
 ```
 
@@ -117,6 +118,11 @@ and the repo-creation dialog).
   `resolveUnder` in `lib/v2-paths.js` is the whole security story. A file tab
   has Raw / View / Edit / Diff (`lib/v2-fs.js`, `v2/tab-file.js`); saves carry
   the mtime they loaded and get a 409 instead of clobbering an agent's write.
+- **Secrets** — named values sealed in `~/.claude-hub/secrets.json`, read
+  with a plain `GET /secret/<key>` from this machine or the tailnet, managed
+  in the Secrets tab (first row of Services). The master key is a systemd
+  credential, not a file under `$HOME`. Usage, threat model and the importer:
+  [`SECRETS.md`](./SECRETS.md).
 
 **Profiles** (`lib/v2-profiles.js`) hold a person's tabs + layout under
 `~/.claude-hub/profiles/<id>/`, `rev`-checked on save so two devices never
@@ -296,6 +302,7 @@ curl -s http://127.0.0.1:8002/api/v2/services | jq .
 | `lib/g2sessions.js` | the terminals: list, read, type into and close g2mirror sessions by key |
 | `lib/sentinels.js`, `lib/systemd-escape.js` | sentinel discovery at any depth; `systemd-escape --path` in JS |
 | `glasses/claude-hub/index.js`, `glasses/claude-hub/text.js` | the Omni glasses app and its pure helpers |
+| `lib/secrets-store.js`, `lib/secrets-routes.js`, `v2/tab-secrets.js` | the encrypted store, `/secret/<key>` + its guard, the Secrets tab |
 | `lib/term-relay.js` | watched-terminal registry + held prompts behind `/api/term-*` |
 | `lib/template.js`, `lib/template-policy.js`, `lib/port-alloc.js`, `lib/scaffold-install.js`, `lib/onboard.js`, `lib/gh-repos.js`, `lib/bootstrap-prompt.js`, `lib/file-routes.js`, `lib/readme-meta.js` | repo creation, the sentinel readers, frontmatter |
 | `lib/android-input.js`, `lib/keyboard-fit.js`, `lib/term-reconnect.js`, `lib/osc52.js`, `lib/touch-wheel.js` | the injected terminal shims |

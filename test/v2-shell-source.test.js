@@ -112,3 +112,14 @@ test('V101: every bar shows the branch chip — terminal, service, file, folder 
   assert.match(file, /Hub\.setBranch\(branch, stat\.branch\)/, 'file bar from stat');
   assert.match(home, /if \(lastData && lastData\.branch\) crumbs\.append\(Hub\.branchChip\(lastData\.branch\)\)/, 'folder crumbs from the listing');
 });
+
+test('V106: Secrets is a singleton tab opened from Home that fetches a value only on demand', () => {
+  const tab = read('tab-secrets.js');
+  assert.match(read('app.js'), /secrets: \(\) => 'secrets'/, 'deduped');
+  assert.match(read('index.html'), /\/v2\/tab-secrets\.js/);
+  assert.match(read('tab-home.js'), /Hub\.openTab\(\{ kind: 'secrets'/);
+  assert.equal(require('../lib/v2-profiles').TAB_KINDS.has('secrets'), true, 'a profile may hold the tab');
+  assert.match(tab, /api\('\/api\/v2\/secrets'\)/, 'the list is metadata');
+  assert.equal(tab.match(/readValue\(/g).length, 4, 'values are read in exactly three places: show, copy, note-only save');
+  assert.match(tab, /ctx\.setDirty\(dirty\)/, 'an unsaved edit blocks the self-reload (V94)');
+});

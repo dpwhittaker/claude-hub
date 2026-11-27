@@ -404,6 +404,10 @@
           if (!list.length) sessionsUl.append(el('li', { class: 'empty-note' }, 'no sessions yet — open a terminal from a folder in the Explorer'));
           for (const s of list) sessionsUl.append(sessionRow(s));
           servicesUl.innerHTML = '';
+          // The hub's own secrets store leads the list: it has no unit, so
+          // discovery would never find it.
+          servicesUl.append(el('li', { class: 'row', title: 'Stored secrets — GET /secret/<key>', onclick: () => Hub.openTab({ kind: 'secrets', title: 'Secrets' }) },
+            el('span', { class: 'ico-key' }, Hub.icon('key')), el('span', { class: 'main' }, el('span', { class: 't' }, 'Secrets'), el('span', { class: 's' }, 'claude-hub · /secret/<key>'))));
           const seen = visits();
           for (const s of sv.services.slice().sort((a, b) => (seen[b.unit] || 0) - (seen[a.unit] || 0) || a.title.localeCompare(b.title))) servicesUl.append(serviceRow(s));
           // A tailnet listener no unit accounts for (something run by hand,

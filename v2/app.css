@@ -318,3 +318,33 @@ body.narrow #topbar .title { flex: 1 1 auto; color: var(--fg); }
   .crumbs .tools button { padding: 5px 7px; }
 }
 
+
+/* ---------- secrets tab (V106): keys | one secret; a narrow container
+   shows one of the two at a time ---------- */
+.secrets { flex: 1 1 auto; min-height: 0; display: flex; }
+.secret-list { flex: 0 0 320px; min-width: 0; overflow: auto; border-right: 1px solid var(--edge); padding: 4px 6px 8px; }
+.secret-list ul.rows { list-style: none; margin: 0; padding: 0; }
+.secret-list .group { margin: 10px 4px 2px; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.row.sel { background: var(--bg-3); }
+.ico-key { display: inline-flex; color: var(--warn); flex: 0 0 auto; }
+.ico-key svg { width: 14px; height: 14px; }
+.secret-detail { flex: 1 1 auto; min-width: 0; overflow: auto; padding: 10px 16px 24px; }
+.secret-detail > * { max-width: 760px; }
+.secret-head { display: flex; align-items: center; gap: 10px; }
+.secret-head h2 { margin: 6px 0; font-size: 1rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.secret-head .back { display: none; }
+.secret-detail textarea.inp { resize: vertical; min-height: 96px; word-break: break-all; }
+.secret-hidden { border: 1px dashed var(--edge); border-radius: 6px; padding: 10px; color: var(--muted); font-size: 0.8rem; }
+.secret-detail .buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+.secret-detail .buttons .spacer { flex: 1 1 auto; }
+.secret-detail .hint { font-size: 0.75rem; color: var(--muted); }
+.secret-how { background: var(--bg-1); border: 1px solid var(--edge); border-radius: 8px; padding: 10px 12px; font-size: 12px; overflow-x: auto; color: var(--muted); }
+.tabbar input[type="search"].inp { flex: 0 1 220px; min-width: 90px; }
+@container (max-width: 640px) {
+  .secret-list { flex: 1 1 auto; border-right: none; }
+  .secret-detail { display: none; }
+  .secrets.has-detail .secret-list { display: none; }
+  .secrets.has-detail .secret-detail { display: block; }
+  .secret-head .back { display: inline-block; }
+}
+.secret-list .row .main .t { line-height: 1.4; }

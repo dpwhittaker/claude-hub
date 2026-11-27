@@ -24,7 +24,7 @@
   const topTitle = document.getElementById('topbar-title');
   // Home is a singleton: it is where every other tab gets opened from, so it
   // can neither be closed nor duplicated (V89). The rest dedupe on their target.
-  const DEDUPE_KEY = { home: () => 'home', file: (t) => t.path, browse: (t) => t.path, term: (t) => t.termKey, service: (t) => t.unit, url: (t) => t.url };
+  const DEDUPE_KEY = { home: () => 'home', file: (t) => t.path, browse: (t) => t.path, term: (t) => t.termKey, service: (t) => t.unit, url: (t) => t.url, secrets: () => 'secrets' };
 
   // ---------- viewport ----------
   function installVvh() {
