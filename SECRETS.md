@@ -73,7 +73,9 @@ letters, digits, `_`, `.`, `-` (not starting with `.` or `-`), joined by `/`,
 Home → Services → **Secrets** (first row). Keys on the left, grouped by their
 first segment, with a filter; one secret on the right. A value stays hidden
 until you press Show, Copy puts it on the clipboard without showing it, Copy
-URL gives the address that returns it. New, Save and Delete do what they say.
+URL gives the address that returns it. New asks for a project (a dropdown of the folders under `~/projects`, plus
+"no project") and a name, which together make the key; Save and Delete do
+what they say.
 
 ## Who can read them
 

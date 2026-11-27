@@ -37,6 +37,7 @@
       let selected = null;      // a key, '' for the new-secret form, null for nothing
       let filter = '';
       let dirty = false;
+      let lastProject = '';     // what the New form's project dropdown starts on
       const setDirty = (d) => { dirty = !!d; ctx.setDirty(dirty); };
 
       const search = el('input', { class: 'inp', type: 'search', placeholder: 'Filter keys', 'aria-label': 'Filter keys', oninput: () => { filter = search.value.trim().toLowerCase(); renderList(); } });
@@ -82,6 +83,7 @@
         if (key === selected) return;
         if (dirty && !(await Hub.confirm('Discard unsaved changes?', null, 'Discard', true))) return;
         setDirty(false);
+        if (key && key.includes('/')) lastProject = key.slice(0, key.indexOf('/'));
         selected = key;
         renderList();
         renderDetail();
@@ -94,7 +96,22 @@
         const isNew = selected === '';
         const rec = isNew ? null : items.find((s) => s.key === selected);
         if (!isNew && !rec) return;
-        const keyInp = el('input', { class: 'inp mono', type: 'text', placeholder: 'project/NAME', value: isNew ? '' : rec.key, readOnly: !isNew, spellcheck: false, autocapitalize: 'off', autocomplete: 'off' });
+        // A new secret's key = a project picked from the folders under
+        // ~/projects (plus any prefix already in use) + a typed name.
+        const projectSel = el('select', { class: 'sel mono', 'aria-label': 'Project' }, el('option', { value: lastProject }, lastProject || 'loading…'));
+        const keyInp = el('input', { class: 'inp mono', type: 'text', placeholder: 'API_KEY', spellcheck: false, autocapitalize: 'off', autocomplete: 'off' });
+        const newKey = () => { const n = keyInp.value.trim().replace(/^\/+/, ''); return n ? (projectSel.value ? projectSel.value + '/' : '') + n : ''; };
+        if (isNew) {
+          projectSel.addEventListener('change', () => { lastProject = projectSel.value; });
+          api('/api/v2/fs/list?path=').catch(() => ({ entries: [] })).then((d) => {
+            const names = new Set(d.entries.filter((e) => e.kind === 'dir' && /^[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(e.name)).map((e) => e.name));
+            for (const s of items) if (s.key.includes('/')) names.add(s.key.slice(0, s.key.indexOf('/')));
+            const sorted = [...names].sort((a, b) => a.localeCompare(b));
+            if (!names.has(lastProject)) lastProject = sorted[0] || '';
+            projectSel.replaceChildren(...sorted.map((n) => el('option', { value: n }, n)), el('option', { value: '' }, '(no project)'));
+            projectSel.value = lastProject;
+          });
+        }
         const valueTa = el('textarea', { class: 'inp mono', rows: 6, spellcheck: false, autocapitalize: 'off', autocomplete: 'off', placeholder: isNew ? 'the value' : '' });
         const noteInp = el('input', { class: 'inp', type: 'text', placeholder: 'what it is, where it came from', value: isNew ? '' : rec.note || '' });
         const hiddenNote = el('div', { class: 'secret-hidden' }, isNew ? '' : 'hidden · ' + Hub.fmtSize(rec.size));
@@ -126,8 +143,8 @@
         for (const inp of [keyInp, valueTa, noteInp]) inp.addEventListener('input', markDirty);
 
         async function doSave() {
-          const key = isNew ? keyInp.value.trim() : rec.key;
-          if (!key) { toast('give it a key', true); return; }
+          const key = isNew ? newKey() : rec.key;
+          if (!key) { toast('give it a name', true); return; }
           if (isNew && items.some((s) => s.key === key) && !(await Hub.confirm('Replace "' + key + '"?', 'A secret with this key already exists.', 'Replace', true))) return;
           save.disabled = true;
           try {
@@ -157,7 +174,8 @@
           el('div', { class: 'secret-head' },
             el('button', { class: 'btn muted back', title: 'Back to the list', onclick: () => select(null) }, '‹ Keys'),
             el('h2', null, isNew ? 'New secret' : rec.key)),
-          isNew ? el('label', { class: 'field' }, el('span', null, 'Key — letters, digits, _ . - in /-separated segments'), keyInp) : null,
+          isNew ? el('label', { class: 'field' }, el('span', null, 'Project'), projectSel) : null,
+          isNew ? el('label', { class: 'field' }, el('span', null, 'Name — letters, digits, _ . -'), keyInp) : null,
           el('div', { class: 'field' }, el('span', null, 'Value'), hiddenNote, valueTa),
           el('label', { class: 'field' }, el('span', null, 'Note'), noteInp),
           el('div', { class: 'buttons' }, isNew ? null : reveal, isNew ? null : copy, isNew ? null : copyUrl, el('span', { class: 'spacer' }), status, isNew ? null : del, save),

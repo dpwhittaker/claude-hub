@@ -121,5 +121,7 @@ test('V106: Secrets is a singleton tab opened from Home that fetches a value onl
   assert.equal(require('../lib/v2-profiles').TAB_KINDS.has('secrets'), true, 'a profile may hold the tab');
   assert.match(tab, /api\('\/api\/v2\/secrets'\)/, 'the list is metadata');
   assert.equal(tab.match(/readValue\(/g).length, 4, 'values are read in exactly three places: show, copy, note-only save');
+  assert.match(tab, /const projectSel = el\('select'/, 'a new secret picks its project from a list');
+  assert.match(tab, /api\('\/api\/v2\/fs\/list\?path='\)/, 'the list is the folders under the root');
   assert.match(tab, /ctx\.setDirty\(dirty\)/, 'an unsaved edit blocks the self-reload (V94)');
 });
