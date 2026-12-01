@@ -26,7 +26,11 @@ ExecStart=/usr/bin/ttyd -i /run/ttyd/hub.sock -W -a -b /term/hub -t titleFixed=h
 KillMode=process
 Restart=always
 RestartSec=2
-LimitNOFILE=512
+# Every hub session inherits this unit's limits through g2mirror, agents and
+# their tools included, and none can raise a hard limit from inside: 512 ran
+# headless Chrome's GPU process out of files in an agent's WebGPU e2e run
+# (V107, B37). 65536 keeps ttyd's own per-fd table small.
+LimitNOFILE=65536
 
 [Install]
 WantedBy=multi-user.target

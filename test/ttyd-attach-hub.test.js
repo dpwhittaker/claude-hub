@@ -139,3 +139,11 @@ test('V5: ttyd-hub.service preserves the shared runtime dir and passes --url-arg
   assert.match(unit, /ttyd -i \/run\/ttyd\/hub\.sock -W -a -b \/term\/hub /);
   assert.match(unit, /ttyd-attach-hub\.sh$/m);
 });
+
+test('V107: ttyd-hub.service gives every hub session room for 65536 open files', () => {
+  const unit = fs.readFileSync(path.join(__dirname, '..', 'services', 'ttyd-hub.service'), 'utf8');
+  const m = unit.match(/^LimitNOFILE=(\d+)(?::(\d+))?$/m);
+  assert.ok(m, 'LimitNOFILE is set');
+  assert.ok(Number(m[1]) >= 65536, `soft limit ${m[1]} >= 65536`);
+  if (m[2]) assert.ok(Number(m[2]) >= Number(m[1]), 'hard limit >= soft limit');
+});
